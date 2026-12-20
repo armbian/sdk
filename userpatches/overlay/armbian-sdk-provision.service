@@ -1,0 +1,15 @@
+[Unit]
+Description=Armbian SDK provisioning (code-server, build deps)
+# Docker cannot run on the overlay root of the live ISO.
+ConditionKernelCommandLine=!boot=live
+ConditionPathExists=!/provisioned
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# simple: it waits for the first login and must not hold up the boot.
+Type=simple
+ExecStart=/usr/local/sbin/armbian-sdk-provision
+
+[Install]
+WantedBy=multi-user.target
