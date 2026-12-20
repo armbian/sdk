@@ -24,12 +24,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Only x86 trixie for now. Restore the others here.
+        # Only the x86 trixie ISO for now. Restore the others here.
         board: ["uefi-x86"]
         #board: ["uefi-x86","uefi-arm64"]
         os: ["trixie"]
         #os: ["resolute","trixie"]
-        extension: [",image-output-qcow2",",image-output-iso"]
+        extension: [",image-output-iso"]
+        #extension: [",image-output-qcow2",",image-output-iso"]
         include:
         - board: uefi-x86
           runner: '[ "self-hosted", "fast", "X64" ]'
@@ -68,7 +69,7 @@ jobs:
 
             ### Formats
 
-            Raw `.img.xz`, `.img.qcow2`, and `.iso`.
+            `.iso`.
 
             ### Inside the image
 
