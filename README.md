@@ -9,11 +9,11 @@
 
 The **Armbian SDK** publishes ready-to-deploy generic Armbian images preloaded with the toolchain, source repositories, and dependencies needed to develop on the Armbian platform — drop one onto a cloud provider, Proxmox, or any QEMU/KVM-capable hypervisor and start building immediately.
 
-Daily builds target **`uefi-x86`** on Debian (`trixie`) with the **`cloud`** kernel, published as `.img.xz`, `.img.qcow2`, and `.iso`.
+Daily builds target **`uefi-x86`** on Debian (`trixie`) with the **`cloud`** kernel, published as `.iso`.
 
 ## Quick Start
 
-Download a `.img.qcow2` from the [latest release](https://github.com/armbian/sdk/releases/latest) and boot it under any QEMU/KVM-capable hypervisor.
+Download the `.iso` from the [latest release](https://github.com/armbian/sdk/releases/latest). Boot it under any QEMU/KVM-capable hypervisor, or write it to a USB drive.
 
 - **Default credentials:** `armbian` / `armbian` (configured in [`userpatches/firstboot.conf`](userpatches/firstboot.conf))
 - **code-server** (browser-based VS Code) on port `8443`
