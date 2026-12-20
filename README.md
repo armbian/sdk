@@ -13,7 +13,9 @@ Daily builds target **`uefi-x86`** on Debian (`trixie`) with the **`cloud`** ker
 
 ## Quick Start
 
-Download the `.iso` from the [latest release](https://github.com/armbian/sdk/releases/latest). Boot it under any QEMU/KVM-capable hypervisor, or write it to a USB drive.
+Download the `.iso` from the [latest release](https://github.com/armbian/sdk/releases/latest). Boot it under any QEMU/KVM-capable hypervisor, or write it to a USB drive. Then install to disk with `armbian-install`, or with the offer of the first-run setup, and boot the disk.
+
+Provisioning runs on the installed system only: the live session cannot run Docker. Follow it with `journalctl -fu armbian-sdk-provision`. It is done when `/provisioned` exists.
 
 - **Default credentials:** `armbian` / `armbian` (configured in [`userpatches/firstboot.conf`](userpatches/firstboot.conf))
 - **code-server** (browser-based VS Code) on port `8443`
@@ -22,8 +24,8 @@ Download the `.iso` from the [latest release](https://github.com/armbian/sdk/rel
 ## What's Inside
 
 - **Curated source tree** pre-cloned into the code-server workspace at `/armbian/code-server/config/workspace/` (linked at `~/workspace` for shell users): [build](https://github.com/armbian/build), [configng](https://github.com/armbian/configng), [documentation](https://github.com/armbian/documentation), [website](https://github.com/armbian/website), [imager](https://github.com/armbian/imager).
-- **Build dependencies installed at first boot** — `provisioning.sh` runs `./compile.sh requirements`, so the first build skips the apt phase. This keeps the ISO under GitHub's 2 GiB asset limit.
-- **[code-server](https://coder.com/docs/code-server)** installed on first boot via `armbian-config --api module_code-server install`, with the **Python** extension (`ms-python.python`) pre-installed and the **[Claude Code](https://docs.claude.com/en/docs/claude-code)** CLI available in the integrated terminal.
+- **Build dependencies installed at first boot** — `armbian-sdk-provision` runs `./compile.sh requirements`, so the first build skips the apt phase. This keeps the ISO under GitHub's 2 GiB asset limit.
+- **[code-server](https://coder.com/docs/code-server)** installed at the first boot of the installed system via `armbian-config --api module_code-server install`, with the **Python** (`ms-python.python`) and **[Claude Code](https://docs.claude.com/en/docs/claude-code)** (`anthropic.claude-code`) extensions pre-installed.
 - **SSH ready out of the box:** maintainer's GitHub public keys baked into both `root` and the `armbian` user via Armbian's `PRESET_*_KEY` firstboot mechanism.
 - **Asset manifest** at a stable URL for programmatic consumption: <https://github.com/armbian/sdk/releases/latest/download/armbian-images.json>.
 
@@ -37,14 +39,15 @@ userpatches/
 ├── extensions/
 │   └── sdk.sh                  # SDK build extension
 └── overlay/
-    └── provisioning.sh         # first-boot: install code-server, provision tooling
+    ├── provisioning.sh         # first boot: code-server, tooling, build deps
+    └── armbian-sdk-provision.service  # runs provisioning.sh, not in the live session
 .github/
 └── workflows/                  # daily build, release pruning, security scanning
 ```
 
 ## How It's Built
 
-The build workflow drives a `{board} × {release} × {extension}` matrix through the [armbian/build](https://github.com/armbian/build) composite action. Each cell runs the build chroot's [`customize-image.sh`](userpatches/customize-image.sh) (shallow clones, key seeding) and stages [`provisioning.sh`](userpatches/overlay/provisioning.sh) for first boot (code-server install, extension provisioning, build deps, ownership handover). After the matrix completes, an aggregator job merges per-image manifests into a single `armbian-images.json` and promotes the release from pre-release to latest.
+The build workflow drives a `{board} × {release} × {extension}` matrix through the [armbian/build](https://github.com/armbian/build) composite action. Each cell runs the build chroot's [`customize-image.sh`](userpatches/customize-image.sh) (shallow clones, key seeding) and enables [`armbian-sdk-provision.service`](userpatches/overlay/armbian-sdk-provision.service), which runs [`provisioning.sh`](userpatches/overlay/provisioning.sh) at the first boot of the installed system (code-server install, extension provisioning, build deps, ownership handover). After the matrix completes, an aggregator job merges per-image manifests into a single `armbian-images.json` and promotes the release from pre-release to latest.
 
 Tooling used across this repo:
 
