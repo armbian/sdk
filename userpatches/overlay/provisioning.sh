@@ -31,6 +31,10 @@ done
 docker exec -u abc code-server code-server --install-extension ms-python.python
 docker exec code-server bash -lc "npm install -g @anthropic-ai/claude-code"
 
+# Install the build host deps. Not fatal: the first build retries it.
+( cd /armbian/code-server/config/workspace/build && ./compile.sh requirements ) ||
+    echo "provisioning: compile.sh requirements failed" >&2
+
 chown -R "${USER_NAME}:${USER_NAME}" /armbian/code-server/config
 ln -s /armbian/code-server/config/workspace "${USER_HOME}/workspace"
 
