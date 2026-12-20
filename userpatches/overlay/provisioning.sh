@@ -17,6 +17,26 @@ done
 USER_HOME=$(getent passwd "${USER_NAME}" | cut -d: -f6)
 echo "provisioning for ${USER_NAME}"
 
+# apt jobs of the first boot can hold the dpkg lock: wait for it. This
+# also covers the apt runs of compile.sh and armbian-config.
+APT_CONFIG=$(mktemp)
+trap 'rm -f "${APT_CONFIG}"' EXIT
+echo 'DPkg::Lock::Timeout "1800";' > "${APT_CONFIG}"
+export APT_CONFIG
+
+# Root runs the checkout once, first: the code-server container gives
+# /config to the user when it starts. The marker is root-owned and written
+# also after a failure: a retry never runs a tree that the user can change.
+# After a failure the first build retries it.
+workspace=/armbian/code-server/config/workspace
+ran=/var/lib/armbian-sdk-provision/requirements
+if [[ ! -e "${ran}" ]]; then
+    mkdir -p "${ran%/*}"
+    date -u -Iseconds > "${ran}"
+    ( cd "${workspace}/build" && ./compile.sh requirements ) ||
+        echo "provisioning: compile.sh requirements failed, the first build retries it" >&2
+fi
+
 # A retry after a failure: the container can exist already.
 armbian-config --api module_code-server status ||
     armbian-config --api module_code-server install
@@ -35,13 +55,6 @@ done
 for ext in ms-python.python anthropic.claude-code; do
     docker exec -u abc code-server "${code_server}" --install-extension "${ext}"
 done
-
-# Root runs the checkout only while root owns it: before the handover
-# below. A retry after the handover skips it, it ran already.
-workspace=/armbian/code-server/config/workspace
-if [[ "$(stat -c %u "${workspace}/build")" == 0 ]]; then
-    ( cd "${workspace}/build" && ./compile.sh requirements )
-fi
 
 chown -R "${USER_NAME}:" /armbian/code-server/config
 
