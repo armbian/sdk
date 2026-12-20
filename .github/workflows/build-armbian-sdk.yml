@@ -24,14 +24,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: ["uefi-x86","uefi-arm64"]
-        os: ["resolute","trixie"]
+        # Only x86 trixie for now. Restore the others here.
+        board: ["uefi-x86"]
+        #board: ["uefi-x86","uefi-arm64"]
+        os: ["trixie"]
+        #os: ["resolute","trixie"]
         extension: [",image-output-qcow2",",image-output-iso"]
         include:
         - board: uefi-x86
           runner: '[ "self-hosted", "fast", "X64" ]'
-        - board: uefi-arm64
-          runner: '[ "self-hosted", "fast", "ARM64" ]'
+        #- board: uefi-arm64
+        #  runner: '[ "self-hosted", "fast", "ARM64" ]'
     runs-on: ${{ fromJSON(matrix.runner) }}
     name: "${{ matrix.os }},${{ matrix.board }}${{ matrix.extension }}"
     steps:
@@ -61,7 +64,7 @@ jobs:
 
             ### Targets
 
-            x86 (`uefi-x86`) and arm64 (`uefi-arm64`), built on Ubuntu (`resolute`) and Debian (`trixie`), using the `cloud` kernel.
+            x86 (`uefi-x86`), built on Debian (`trixie`), using the `cloud` kernel.
 
             ### Formats
 

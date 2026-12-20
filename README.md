@@ -9,7 +9,7 @@
 
 The **Armbian SDK** publishes ready-to-deploy generic Armbian images preloaded with the toolchain, source repositories, and dependencies needed to develop on the Armbian platform — drop one onto a cloud provider, Proxmox, or any QEMU/KVM-capable hypervisor and start building immediately.
 
-Daily builds target **`uefi-x86`** and **`uefi-arm64`** on Ubuntu (`resolute`) and Debian (`trixie`) with the **`cloud`** kernel, published as `.img.xz`, `.img.qcow2`, and `.iso`.
+Daily builds target **`uefi-x86`** on Debian (`trixie`) with the **`cloud`** kernel, published as `.img.xz`, `.img.qcow2`, and `.iso`.
 
 ## Quick Start
 
