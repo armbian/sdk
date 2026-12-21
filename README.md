@@ -33,16 +33,16 @@ Provisioning runs on the installed system only: the live session cannot run Dock
 
 ```
 userpatches/
-├── config-armbian-sdk.conf     # Armbian build target configuration
-├── customize-image.sh          # in-chroot: clone sources, seed keys
-├── firstboot.conf              # default user, credentials, PRESET_* keys
+├── config-armbian-sdk.conf            # Armbian build target configuration
+├── customize-image.sh                 # in-chroot: clone sources, seed keys
+├── firstboot.conf                     # default user, credentials, PRESET_* keys
 ├── extensions/
-│   └── sdk.sh                  # SDK build extension
+│   └── sdk.sh                         # SDK build extension
 └── overlay/
-    ├── provisioning.sh         # first boot: code-server, tooling, build deps
-    └── armbian-sdk-provision.service  # runs provisioning.sh, not in the live session
+    ├── provisioning.sh                # first boot: code-server, tooling, build deps
+    └── armbian-sdk-provision.service  # runs provisioning.sh (installed system only)
 .github/
-└── workflows/                  # daily build, release pruning, security scanning
+└── workflows/                         # daily build, release pruning, security scanning
 ```
 
 ## How It's Built
